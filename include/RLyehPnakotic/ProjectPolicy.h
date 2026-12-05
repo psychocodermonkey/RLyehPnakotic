@@ -16,6 +16,7 @@ namespace RLyeh::Pnakotic {
 enum class ProjectId {
   RLyehPSX,
   RLyehPnakotic,
+  NonRLyeh,
 };
 
 // A policy binds a R'Lyeh project to its single authoritative epoch. Consumers
@@ -51,21 +52,38 @@ inline constexpr ProjectPolicy RLyehPnakotic = {
   false,
 };
 
+// Define :: Non-R'Lyeh Application
+// Project policy for non-R'Lyeh applications. This is a separate policy convention
+// added for using this versioning for applications without embedding the codec.
+// This epoch date may move as time progresses and is only a default value.
+// DO NOT RELY ON THIS DATE FOR ANY PURPOSE.
+// Supply your own or deal with decode breakages when it changes.
+inline constexpr ProjectPolicy NonRLyeh = {
+  ProjectId::NonRLyeh,
+  "Non-R'Lyeh Application",
+  "2018-10-30",
+  true,
+};
+
 // Provides a constexpr inventory for tools such as the future GUI without
 // requiring them to reproduce the set of supported policies.
-inline constexpr std::array Supported = {RLyehPSX, RLyehPnakotic};
+// clang-format off
+inline constexpr std::array Supported = {
+  RLyehPSX,
+  RLyehPnakotic,
+  NonRLyeh,
+};
+// clang-format on
 
 } // namespace Projects
 
 // Preferred policy-level entry point. The consumer supplies SCM values but the
 // selected project supplies the authoritative epoch. No repository access or
 // Git invocation occurs here.
-[[nodiscard]] constexpr SCMVersionResult EncodeSCMVersion(const ProjectPolicy& project,
-                                                          std::string_view commitDate,
+[[nodiscard]] constexpr SCMVersionResult EncodeSCMVersion(const ProjectPolicy& project, std::string_view commitDate,
                                                           std::string_view fullHash) {
 
   return EncodeSCMVersion(commitDate, fullHash, project.epoch);
-
 }
 
 // Reconstructs the date and leading hash prefix under the selected project's
@@ -73,7 +91,6 @@ inline constexpr std::array Supported = {RLyehPSX, RLyehPnakotic};
 [[nodiscard]] constexpr SCMLocatorResult DecodeSCMVersion(const ProjectPolicy& project, std::string_view version) {
 
   return DecodeSCMVersion(version, project.epoch);
-
 }
 
 } // namespace RLyeh::Pnakotic
