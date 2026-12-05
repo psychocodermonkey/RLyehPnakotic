@@ -12,6 +12,13 @@ import Pnakotic
 
 Rectangle {
     id: formMain
+    property alias projectBox: projectBox
+    property alias versionInput: versionInput
+    property alias decodeButton: decodeButton
+    property alias dateOutput: dateOutput
+    property alias prefixOutput: prefixOutput
+    property alias statusText: statusText
+    property alias clearButton: clearButton
     width: Constants.width
     height: Constants.height
     color: "#0b0e0a"
@@ -81,14 +88,14 @@ Rectangle {
             height: 40
             text: qsTr("DECODE")
             background: Rectangle {
-                color: "#1c2512"
+                color: decodeTab.down ? "#c8df61" : "#1c2512"
                 radius: 6.75
                 border.color: "#a8c52e"
                 border.width: 1.5
             }
             contentItem: Text {
                 text: decodeTab.text
-                color: "#c8df61"
+                color: decodeTab.down ? "#1c2512" : "#c8df61"
                 font.family: "Metamorphous"
                 font.pixelSize: 15
                 horizontalAlignment: Text.AlignHCenter
@@ -104,14 +111,14 @@ Rectangle {
             height: 40
             text: qsTr("ENCODE")
             background: Rectangle {
-                color: "#10140e"
+                color: encodeTab.down ? "#87915f" : "#10140e"
                 radius: 6.75
                 border.color: "#596b24"
                 border.width: 0.75
             }
             contentItem: Text {
                 text: encodeTab.text
-                color: "#87915f"
+                color: encodeTab.down ? "#10140e" : "#87915f"
                 font.family: "Metamorphous"
                 font.pixelSize: 15
                 horizontalAlignment: Text.AlignHCenter
@@ -172,7 +179,7 @@ Rectangle {
             height: 34.5
             color: "#c8df61"
             font.pixelSize: 17
-            placeholderText: qsTr("X.Y.Z.W")
+            placeholderText: versionInput.text.length === 0 ? qsTr("X.Y.Z.W") : ""
             background: Rectangle {
                 color: "#090c08"
                 radius: 5.25
@@ -189,14 +196,14 @@ Rectangle {
             height: 40
             text: qsTr("DECODE")
             background: Rectangle {
-                color: "#1c2512"
+                color: decodeButton.down ? "#c8df61" : "#1c2512"
                 radius: 5.25
                 border.color: "#778b2d"
                 border.width: 1.5
             }
             contentItem: Text {
                 text: decodeButton.text
-                color: "#c8df61"
+                color: decodeButton.down ? "#1c2512" : "#c8df61"
                 font.family: "Metamorphous"
                 font.pixelSize: 14
                 horizontalAlignment: Text.AlignHCenter
@@ -242,7 +249,7 @@ Rectangle {
             readOnly: true
             color: "#c8df61"
             font.pixelSize: 15
-            placeholderText: qsTr("YYYY-MM-DD")
+            placeholderText: dateOutput.text.length === 0 ? qsTr("YYYY-MM-DD") : ""
             background: Rectangle {
                 color: "#090c08"
                 radius: 5.25
@@ -270,7 +277,7 @@ Rectangle {
             readOnly: true
             color: "#c8df61"
             font.pixelSize: 15
-            placeholderText: qsTr("First six hexadecimal characters")
+            placeholderText: prefixOutput.text.length === 0 ? qsTr("First six hexadecimal characters") : ""
             background: Rectangle {
                 color: "#090c08"
                 radius: 5.25
@@ -319,14 +326,14 @@ Rectangle {
             height: 32
             text: qsTr("PASTE")
             background: Rectangle {
-                color: "#151a10"
+                color: pasteButton.down ? "#a8c52e" : "#151a10"
                 radius: 6
                 border.color: "#6b7335"
                 border.width: 0.75
             }
             contentItem: Text {
                 text: pasteButton.text
-                color: "#a8c52e"
+                color: pasteButton.down ? "#151a10" : "#a8c52e"
                 font.family: "Metamorphous"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
@@ -342,14 +349,14 @@ Rectangle {
             height: 34
             text: qsTr("CLEAR")
             background: Rectangle {
-                color: "#151a10"
+                color: clearButton.down ? "#a8c52e" : "#151a10"
                 radius: 6
                 border.color: "#6b7335"
                 border.width: 0.75
             }
             contentItem: Text {
                 text: clearButton.text
-                color: "#a8c52e"
+                color: clearButton.down ? "#151a10" : "#a8c52e"
                 font.family: "Metamorphous"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
@@ -365,14 +372,14 @@ Rectangle {
             height: 34
             text: qsTr("SWAP TO ENCODE")
             background: Rectangle {
-                color: "#151a10"
+                color: swapButton.down ? "#a8c52e" : "#151a10"
                 radius: 6
                 border.color: "#6b7335"
                 border.width: 0.75
             }
             contentItem: Text {
                 text: swapButton.text
-                color: "#a8c52e"
+                color: swapButton.down ? "#151a10" : "#a8c52e"
                 font.family: "Metamorphous"
                 font.pixelSize: 11
                 horizontalAlignment: Text.AlignHCenter
@@ -427,14 +434,14 @@ Rectangle {
             leftPadding: 16
             font.pointSize: 12
             background: Rectangle {
-                color: "#10140e"
+                color: helpButton.down ? "#c8df61" : "#10140e"
                 radius: 6
                 border.color: "#778b2d"
                 border.width: 0.75
             }
             contentItem: Text {
                 text: helpButton.text
-                color: "#c8df61"
+                color: helpButton.down ? "#10140e" : "#c8df61"
                 font.family: "Metamorphous"
                 font.pixelSize: 20
                 horizontalAlignment: Text.AlignHCenter
@@ -462,14 +469,14 @@ Rectangle {
             height: 35
             text: qsTr("ABOUT")
             background: Rectangle {
-                color: "#151a10"
+                color: aboutButton.down ? "#a8c52e" : "#151a10"
                 radius: 5.25
                 border.color: "#6b7335"
                 border.width: 0.75
             }
             contentItem: Text {
                 text: aboutButton.text
-                color: "#a8c52e"
+                color: aboutButton.down ? "#151a10" : "#a8c52e"
                 font.family: "Metamorphous"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
@@ -509,14 +516,14 @@ Rectangle {
             height: 35
             text: qsTr("VIEW SPECIFICATION")
             background: Rectangle {
-                color: "#151a10"
+                color: specButton.down ? "#a8c52e" : "#151a10"
                 radius: 5.25
                 border.color: "#6b7335"
                 border.width: 0.75
             }
             contentItem: Text {
                 text: specButton.text
-                color: "#a8c52e"
+                color: specButton.down ? "#151a10" : "#a8c52e"
                 font.family: "Metamorphous"
                 font.pixelSize: 11
                 horizontalAlignment: Text.AlignHCenter
