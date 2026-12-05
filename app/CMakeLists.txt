@@ -37,6 +37,9 @@ qt_add_qml_module(RLyehPnakoticApp
     qml/Main.qml
 )
 
+add_subdirectory(Pnakotic)
+add_subdirectory(PnakoticContent)
+
 qt_add_resources(RLyehPnakoticApp app_assets
   PREFIX "/"
   FILES
@@ -48,6 +51,8 @@ qt_add_resources(RLyehPnakoticApp app_assets
 
 target_link_libraries(RLyehPnakoticApp PRIVATE
   RLyeh::Pnakotic
+  Pnakoticplugin
+  PnakoticContentplugin
   Qt6::Quick
   Qt6::QuickControls2
 )
