@@ -79,9 +79,9 @@ struct PublicVersionString {
 // tools to identify whether failure occurred before or after permutation.
 struct EncodeResult {
   CodecStatus status = CodecStatus::PayloadOutOfRange;
-  std::uint64_t logical_payload = 0;
-  std::uint64_t pre_feistel_block = 0;
-  std::uint64_t encoded_block = 0;
+  std::uint64_t logicalPayload = 0;
+  std::uint64_t preFeistelBlock = 0;
+  std::uint64_t encodedBlock = 0;
   PublicVersionString version{};
 
   [[nodiscard]] constexpr bool valid() const { return status == CodecStatus::Valid; }
@@ -89,16 +89,16 @@ struct EncodeResult {
 
 struct DecodeResult {
   CodecStatus status = CodecStatus::MalformedPublicVersion;
-  std::uint64_t encoded_block = 0;
-  std::uint64_t pre_feistel_block = 0;
-  std::uint64_t logical_payload = 0;
+  std::uint64_t encodedBlock = 0;
+  std::uint64_t preFeistelBlock = 0;
+  std::uint64_t logicalPayload = 0;
 
   [[nodiscard]] constexpr bool valid() const { return status == CodecStatus::Valid; }
 };
 
 struct ParsedPublicVersion {
   CodecStatus status = CodecStatus::MalformedPublicVersion;
-  std::uint64_t encoded_block = 0;
+  std::uint64_t encodedBlock = 0;
 
   [[nodiscard]] constexpr bool valid() const { return status == CodecStatus::Valid; }
 };
@@ -130,8 +130,8 @@ struct ParsedPublicVersion {
 
 inline constexpr auto ROUND_CONSTANTS = GenerateRoundConstants();
 
-[[nodiscard]] constexpr std::uint32_t RoundFunction(std::uint32_t right, std::uint32_t round_constant) {
-  std::uint32_t x = right ^ round_constant;
+[[nodiscard]] constexpr std::uint32_t RoundFunction(std::uint32_t right, std::uint32_t roundConstant) {
+  std::uint32_t x = right ^ roundConstant;
   x += ROOT;
 
   return Mix(x) & HALF_MASK;
@@ -149,10 +149,10 @@ inline constexpr auto ROUND_CONSTANTS = GenerateRoundConstants();
   std::uint32_t right = static_cast<std::uint32_t>(block & HALF_MASK);
 
   for (const std::uint32_t constant : ROUND_CONSTANTS) {
-    const std::uint32_t next_left = right;
-    const std::uint32_t next_right = (left ^ RoundFunction(right, constant)) & HALF_MASK;
-    left = next_left;
-    right = next_right;
+    const std::uint32_t nextLeft = right;
+    const std::uint32_t nextRight = (left ^ RoundFunction(right, constant)) & HALF_MASK;
+    left = nextLeft;
+    right = nextRight;
   }
 
   return (static_cast<std::uint64_t>(left) << 20) | right;
@@ -163,10 +163,10 @@ inline constexpr auto ROUND_CONSTANTS = GenerateRoundConstants();
   std::uint32_t right = static_cast<std::uint32_t>(block & HALF_MASK);
 
   for (std::size_t i = FEISTEL_ROUNDS; i > 0; i--) {
-    const std::uint32_t previous_right = left;
-    const std::uint32_t previous_left = (right ^ RoundFunction(left, ROUND_CONSTANTS[i - 1])) & HALF_MASK;
-    left = previous_left;
-    right = previous_right;
+    const std::uint32_t previousRight = left;
+    const std::uint32_t previousLeft = (right ^ RoundFunction(left, ROUND_CONSTANTS[i - 1])) & HALF_MASK;
+    left = previousLeft;
+    right = previousRight;
   }
 
   return (static_cast<std::uint64_t>(left) << 20) | right;
@@ -231,7 +231,7 @@ constexpr void AppendComponent(PublicVersionString& output, std::int16_t compone
   std::array<std::int16_t, 4> components{};
   std::size_t position = 0;
 
-  for (std::size_t component_index = 0; component_index < components.size(); component_index++) {
+  for (std::size_t componentIndex = 0; componentIndex < components.size(); componentIndex++) {
     if (position >= version.size())
       return {};
 
@@ -259,9 +259,9 @@ constexpr void AppendComponent(PublicVersionString& output, std::int16_t compone
     if (value < -512 || value > 511)
       return {CodecStatus::ComponentOutOfRange, 0};
 
-    components[component_index] = static_cast<std::int16_t>(value);
+    components[componentIndex] = static_cast<std::int16_t>(value);
 
-    if (component_index + 1 < components.size()) {
+    if (componentIndex + 1 < components.size()) {
       if (position >= version.size() || version[position] != '.')
         return {};
 
@@ -287,23 +287,23 @@ constexpr void AppendComponent(PublicVersionString& output, std::int16_t compone
   // integrity protection. It is appended before permutation so it participates
   // in the same reversible transformation as every payload bit.
   const std::uint64_t parity = std::popcount(payload) & 1u;
-  const std::uint64_t pre_feistel_block = (payload << 1) | parity;
-  const std::uint64_t encoded_block = PermuteBlock(pre_feistel_block);
+  const std::uint64_t preFeistelBlock = (payload << 1) | parity;
+  const std::uint64_t encodedBlock = PermuteBlock(preFeistelBlock);
 
-  return {CodecStatus::Valid, payload, pre_feistel_block, encoded_block, FormatPublicVersion(encoded_block)};
+  return {CodecStatus::Valid, payload, preFeistelBlock, encodedBlock, FormatPublicVersion(encodedBlock)};
 }
 
 // Inverts a 40-bit encoded block and accepts it only when the recovered checked
 // block has even parity. No public value, including zero, is special-cased.
-[[nodiscard]] constexpr DecodeResult DecodePermutedBlock(std::uint64_t encoded_block) {
-  if (encoded_block > BLOCK_MASK)
+[[nodiscard]] constexpr DecodeResult DecodePermutedBlock(std::uint64_t encodedBlock) {
+  if (encodedBlock > BLOCK_MASK)
     return {};
 
-  const std::uint64_t pre_feistel_block = InversePermuteBlock(encoded_block);
-  if ((std::popcount(pre_feistel_block) & 1u) != 0)
-    return {CodecStatus::InvalidParity, encoded_block, pre_feistel_block, 0};
+  const std::uint64_t preFeistelBlock = InversePermuteBlock(encodedBlock);
+  if ((std::popcount(preFeistelBlock) & 1u) != 0)
+    return {CodecStatus::InvalidParity, encodedBlock, preFeistelBlock, 0};
 
-  return {CodecStatus::Valid, encoded_block, pre_feistel_block, pre_feistel_block >> 1};
+  return {CodecStatus::Valid, encodedBlock, preFeistelBlock, preFeistelBlock >> 1};
 }
 
 [[nodiscard]] constexpr DecodeResult DecodePublicVersion(std::string_view version) {
@@ -311,7 +311,7 @@ constexpr void AppendComponent(PublicVersionString& output, std::int16_t compone
   if (!parsed.valid())
     return {parsed.status, 0, 0, 0};
 
-  return DecodePermutedBlock(parsed.encoded_block);
+  return DecodePermutedBlock(parsed.encodedBlock);
 }
 
 } // namespace RLyeh::Pnakotic

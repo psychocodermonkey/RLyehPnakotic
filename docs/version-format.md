@@ -49,7 +49,7 @@ The valid date range is `-16384..16383` days and the hash prefix range is `0x000
 One even-parity bit is appended as the least-significant bit:
 
 ```text
-pre_feistel_block = (payload << 1) | parity
+preFeistelBlock = (payload << 1) | parity
 ```
 
 The parity bit is selected so the complete 40-bit block has an even number of set bits. Decode rejects an odd-parity

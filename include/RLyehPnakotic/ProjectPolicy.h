@@ -23,9 +23,9 @@ enum class ProjectId {
 // make encoding and decoding disagree across applications and tools.
 struct ProjectPolicy {
   ProjectId id;
-  std::string_view display_name;
+  std::string_view displayName;
   std::string_view epoch;
-  bool provisional_epoch;
+  bool provisionalEpoch;
 };
 
 namespace Projects {
@@ -61,10 +61,10 @@ inline constexpr std::array Supported = {RLyehPSX, RLyehPnakotic};
 // selected project supplies the authoritative epoch. No repository access or
 // Git invocation occurs here.
 [[nodiscard]] constexpr SCMVersionResult EncodeSCMVersion(const ProjectPolicy& project,
-                                                          std::string_view commit_date,
-                                                          std::string_view full_hash) {
+                                                          std::string_view commitDate,
+                                                          std::string_view fullHash) {
 
-  return EncodeSCMVersion(commit_date, full_hash, project.epoch);
+  return EncodeSCMVersion(commitDate, fullHash, project.epoch);
 
 }
 
