@@ -18,23 +18,23 @@ Rectangle {
 
     Rectangle {
         id: headerBar
-        x: 16
-        y: 12
-        width: 1408
-        height: 60
+        x: 12
+        y: 9
+        width: 1056
+        height: 45
         color: "#090c08"
-        radius: 12
+        radius: 9
         border.color: "#45551c"
-        border.width: 1
+        border.width: 0.75
 
         Text {
             id: windowTitle
-            x: 616
-            y: 14
+            x: 462
+            y: 10.5
             text: qsTr("R'Lyeh Pnakotic")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 27
+            font.pixelSize: 20
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -42,55 +42,55 @@ Rectangle {
 
     Text {
         id: appMainTitle
-        x: 48
-        y: 110
-        width: 620
+        x: 39
+        y: 69
+        width: 465
         color: "#a8c52e"
         text: qsTr("R'Lyeh Pnakotic")
         font.family: "Metamorphous"
-        font.pixelSize: 48
+        font.pixelSize: 36
 
         Text {
             id: appSubTitle
-            x: 12
-            y: 64
-            width: 600
+            x: 9
+            y: 48
+            width: 450
             color: "#a8c52e"
             text: qsTr("VERSION ENCODED. TRUTH RETRIEVABLE.")
             font.family: "Metamorphous"
-            font.pixelSize: 18
+            font.pixelSize: 14
         }
     }
 
     Rectangle {
         id: workPanel
-        x: 32
-        y: 210
-        width: 640
-        height: 610
+        x: 24
+        y: 157.5
+        width: 480
+        height: 457.5
         color: "#11150f"
-        radius: 18
+        radius: 13.5
         border.color: "#596b24"
-        border.width: 2
+        border.width: 1.5
 
         Button {
             id: decodeTab
-            x: 18
-            y: -24
-            width: 150
-            height: 44
+            x: 14
+            y: -18
+            width: 113
+            height: 40
             text: qsTr("DECODE")
             background: Rectangle {
                 color: "#1c2512"
-                radius: 9
+                radius: 6.75
                 border.color: "#a8c52e"
-                border.width: 2
+                border.width: 1.5
             }
             contentItem: Text {
                 text: decodeTab.text
                 color: "#c8df61"
                 font.family: "Metamorphous"
-                font.pixelSize: 20
+                font.pixelSize: 15
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -98,22 +98,22 @@ Rectangle {
 
         Button {
             id: encodeTab
-            x: 176
-            y: -24
-            width: 150
-            height: 44
+            x: 132
+            y: -18
+            width: 113
+            height: 40
             text: qsTr("ENCODE")
             background: Rectangle {
                 color: "#10140e"
-                radius: 9
+                radius: 6.75
                 border.color: "#596b24"
-                border.width: 1
+                border.width: 0.75
             }
             contentItem: Text {
                 text: encodeTab.text
                 color: "#87915f"
                 font.family: "Metamorphous"
-                font.pixelSize: 20
+                font.pixelSize: 15
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -121,84 +121,84 @@ Rectangle {
 
         Text {
             id: projectLabel
-            x: 28
-            y: 51
+            x: 21
+            y: 38.25
             text: qsTr("PROJECT")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 19
+            font.pixelSize: 14
         }
 
         ComboBox {
             id: projectBox
-            x: 28
-            y: 79
-            width: 584
-            height: 44
+            x: 21
+            y: 59.25
+            width: 438
+            height: 33
             model: ["R'Lyeh PSX", "R'Lyeh Pnakotic"]
-            font.pixelSize: 17
+            font.pixelSize: 13
             background: Rectangle {
                 color: "#090c08"
-                radius: 7
+                radius: 5.25
                 border.color: "#596b24"
-                border.width: 1
+                border.width: 0.75
             }
         }
 
         Rectangle {
             id: projectRule
-            x: 28
-            y: 135
-            width: 584
-            height: 1
+            x: 21
+            y: 101.25
+            width: 438
+            height: 0.75
             color: "#3b4822"
         }
 
         Text {
             id: versionLabel
-            x: 28
-            y: 150
+            x: 21
+            y: 112.5
             text: qsTr("VERSION (X.Y.Z.W)")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 18
+            font.pixelSize: 14
         }
 
         TextField {
             id: versionInput
-            x: 28
-            y: 179
-            width: 382
-            height: 46
+            x: 21
+            y: 134.25
+            width: 286.5
+            height: 34.5
             color: "#c8df61"
-            font.pixelSize: 23
+            font.pixelSize: 17
             placeholderText: qsTr("X.Y.Z.W")
             background: Rectangle {
                 color: "#090c08"
-                radius: 7
+                radius: 5.25
                 border.color: "#596b24"
-                border.width: 1
+                border.width: 0.75
             }
         }
 
         Button {
             id: decodeButton
-            x: 424
-            y: 179
-            width: 188
-            height: 46
+            x: 318
+            y: 132
+            width: 141
+            height: 40
             text: qsTr("DECODE")
             background: Rectangle {
                 color: "#1c2512"
-                radius: 7
+                radius: 5.25
                 border.color: "#778b2d"
-                border.width: 2
+                border.width: 1.5
             }
             contentItem: Text {
                 text: decodeButton.text
                 color: "#c8df61"
                 font.family: "Metamorphous"
-                font.pixelSize: 18
+                font.pixelSize: 14
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -206,129 +206,129 @@ Rectangle {
 
         Rectangle {
             id: resultRule
-            x: 28
-            y: 247
-            width: 584
-            height: 1
+            x: 21
+            y: 185.25
+            width: 438
+            height: 0.75
             color: "#596b24"
         }
 
         Text {
             id: resultsTitle
-            x: 28
-            y: 267
+            x: 21
+            y: 200.25
             text: qsTr("DECODED INFORMATION")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 19
+            font.pixelSize: 14
         }
 
         Text {
             id: dateLabel
-            x: 28
-            y: 308
+            x: 21
+            y: 231
             text: qsTr("COMMIT DATE")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 15
+            font.pixelSize: 11
         }
 
         TextField {
             id: dateOutput
-            x: 28
-            y: 331
-            width: 584
-            height: 41
+            x: 21
+            y: 248.25
+            width: 438
+            height: 30.75
             readOnly: true
             color: "#c8df61"
-            font.pixelSize: 20
+            font.pixelSize: 15
             placeholderText: qsTr("YYYY-MM-DD")
             background: Rectangle {
                 color: "#090c08"
-                radius: 7
+                radius: 5.25
                 border.color: "#475628"
-                border.width: 1
+                border.width: 0.75
             }
         }
 
         Text {
             id: prefixLabel
-            x: 28
-            y: 388
+            x: 21
+            y: 291
             text: qsTr("COMMIT HASH PREFIX (FIRST 6 HEX)")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 15
+            font.pixelSize: 11
         }
 
         TextField {
             id: prefixOutput
-            x: 28
-            y: 411
-            width: 584
-            height: 41
+            x: 21
+            y: 308.25
+            width: 438
+            height: 30.75
             readOnly: true
             color: "#c8df61"
-            font.pixelSize: 20
+            font.pixelSize: 15
             placeholderText: qsTr("First six hexadecimal characters")
             background: Rectangle {
                 color: "#090c08"
-                radius: 7
+                radius: 5.25
                 border.color: "#475628"
-                border.width: 1
+                border.width: 0.75
             }
         }
 
         Text {
             id: statusLabel
-            x: 28
-            y: 468
+            x: 21
+            y: 351
             text: qsTr("VALIDITY")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 15
+            font.pixelSize: 11
         }
 
         Rectangle {
             id: statusBox
-            x: 28
-            y: 491
-            width: 584
-            height: 42
+            x: 21
+            y: 368.25
+            width: 438
+            height: 31.5
             color: "#090c08"
-            radius: 7
+            radius: 5.25
             border.color: "#475628"
-            border.width: 1
+            border.width: 0.75
 
             Text {
                 id: statusText
-                x: 15
+                x: 11.25
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("AWAITING VERSION")
                 color: "#b8a76a"
                 font.family: "Metamorphous"
-                font.pixelSize: 16
+                font.pixelSize: 12
             }
         }
 
         Button {
             id: pasteButton
-            x: 28
-            y: 549
-            width: 160
-            height: 43
+            x: 21
+            y: 410
+            width: 120
+            height: 32
             text: qsTr("PASTE")
             background: Rectangle {
                 color: "#151a10"
-                radius: 8
+                radius: 6
                 border.color: "#6b7335"
-                border.width: 1
+                border.width: 0.75
             }
             contentItem: Text {
                 text: pasteButton.text
                 color: "#a8c52e"
                 font.family: "Metamorphous"
-                font.pixelSize: 16
+                font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -336,22 +336,22 @@ Rectangle {
 
         Button {
             id: clearButton
-            x: 198
-            y: 549
-            width: 160
-            height: 43
+            x: 149
+            y: 410
+            width: 120
+            height: 34
             text: qsTr("CLEAR")
             background: Rectangle {
                 color: "#151a10"
-                radius: 8
+                radius: 6
                 border.color: "#6b7335"
-                border.width: 1
+                border.width: 0.75
             }
             contentItem: Text {
                 text: clearButton.text
                 color: "#a8c52e"
                 font.family: "Metamorphous"
-                font.pixelSize: 16
+                font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -359,22 +359,22 @@ Rectangle {
 
         Button {
             id: swapButton
-            x: 368
-            y: 549
-            width: 244
-            height: 43
+            x: 276
+            y: 410
+            width: 183
+            height: 34
             text: qsTr("SWAP TO ENCODE")
             background: Rectangle {
                 color: "#151a10"
-                radius: 8
+                radius: 6
                 border.color: "#6b7335"
-                border.width: 1
+                border.width: 0.75
             }
             contentItem: Text {
                 text: swapButton.text
                 color: "#a8c52e"
                 font.family: "Metamorphous"
-                font.pixelSize: 15
+                font.pixelSize: 11
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -383,55 +383,60 @@ Rectangle {
 
     Rectangle {
         id: artPanel
-        x: 700
-        y: 92
-        width: 708
-        height: 728
+        x: 525
+        y: 69
+        width: 531
+        height: 546
         color: "#0e130b"
-        radius: 24
+        radius: 18
         border.color: "#45541c"
-        border.width: 2
+        border.width: 1.5
 
         Rectangle {
             id: artHalo
-            x: 81
-            y: 68
-            width: 546
-            height: 546
+            x: 60.75
+            y: 51
+            width: 409.5
+            height: 409.5
             color: "#111a08"
-            radius: 273
+            radius: 204.75
             border.color: "#4c611b"
-            border.width: 3
+            border.width: 2.25
         }
 
         Image {
             id: characterArt
-            x: 22
-            y: 75
-            width: 664
-            height: 620
+            x: 16.5
+            y: 56.25
+            width: 498
+            height: 465
             source: "images/vaulketh-cryptex.png"
             fillMode: Image.PreserveAspectFit
         }
 
         Button {
             id: helpButton
-            x: 640
-            y: 18
-            width: 45
-            height: 42
+            x: 480
+            y: 13.5
+            width: 33.75
+            height: 45
             text: "?"
+            bottomPadding: 16
+            topPadding: 16
+            rightPadding: 16
+            leftPadding: 16
+            font.pointSize: 12
             background: Rectangle {
                 color: "#10140e"
-                radius: 8
+                radius: 6
                 border.color: "#778b2d"
-                border.width: 1
+                border.width: 0.75
             }
             contentItem: Text {
                 text: helpButton.text
                 color: "#c8df61"
                 font.family: "Metamorphous"
-                font.pixelSize: 27
+                font.pixelSize: 20
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -440,33 +445,33 @@ Rectangle {
 
     Rectangle {
         id: footerBar
-        x: 16
-        y: 835
-        width: 1408
-        height: 53
+        x: 12
+        y: 626.25
+        width: 1056
+        height: 39.75
         color: "#090c08"
-        radius: 12
+        radius: 9
         border.color: "#45551c"
-        border.width: 1
+        border.width: 0.75
 
         Button {
             id: aboutButton
-            x: 25
-            y: 9
-            width: 150
+            x: 19
+            y: 3
+            width: 113
             height: 35
             text: qsTr("ABOUT")
             background: Rectangle {
                 color: "#151a10"
-                radius: 7
+                radius: 5.25
                 border.color: "#6b7335"
-                border.width: 1
+                border.width: 0.75
             }
             contentItem: Text {
                 text: aboutButton.text
                 color: "#a8c52e"
                 font.family: "Metamorphous"
-                font.pixelSize: 16
+                font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -474,46 +479,46 @@ Rectangle {
 
         Text {
             id: footerTitle
-            x: 490
-            y: 3
-            width: 428
+            x: 367.5
+            y: 2.25
+            width: 321
             text: qsTr("R'Lyeh Pnakotic")
             color: "#b5c667"
             font.family: "Metamorphous"
-            font.pixelSize: 20
+            font.pixelSize: 15
             horizontalAlignment: Text.AlignHCenter
         }
 
         Text {
             id: footerTagline
-            x: 490
-            y: 28
-            width: 428
+            x: 367.5
+            y: 21
+            width: 321
             text: qsTr("THE LOCATOR, NOT THE TIME.")
             color: "#a8c52e"
             font.family: "Metamorphous"
-            font.pixelSize: 13
+            font.pixelSize: 10
             horizontalAlignment: Text.AlignHCenter
         }
 
         Button {
             id: specButton
-            x: 1132
-            y: 9
-            width: 250
+            x: 849
+            y: 3
+            width: 187.5
             height: 35
             text: qsTr("VIEW SPECIFICATION")
             background: Rectangle {
                 color: "#151a10"
-                radius: 7
+                radius: 5.25
                 border.color: "#6b7335"
-                border.width: 1
+                border.width: 0.75
             }
             contentItem: Text {
                 text: specButton.text
                 color: "#a8c52e"
                 font.family: "Metamorphous"
-                font.pixelSize: 15
+                font.pixelSize: 11
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }

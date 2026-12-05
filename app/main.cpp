@@ -38,7 +38,7 @@ int main(int argc, char* argv[])
   QObject::connect(
     &engine, &QQmlApplicationEngine::objectCreationFailed, &application,
     [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
-  engine.loadFromModule(QStringLiteral("RLyeh.Pnakotic"), QStringLiteral("Main"));
+  engine.loadFromModule(QStringLiteral("PnakoticContent"), QStringLiteral("App"));
 
   return application.exec();
 }

@@ -2,8 +2,8 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property int width: 1440
-    readonly property int height: 900
+    readonly property int width: 1080
+    readonly property int height: 675
 
     property string relativeFontDirectory: "fonts"
 
