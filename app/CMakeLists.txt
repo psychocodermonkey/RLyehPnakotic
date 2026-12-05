@@ -19,10 +19,6 @@ set_source_files_properties("${RLyehPnakotic_ASSET_LICENSE}" PROPERTIES
 set_source_files_properties("${RLyehPnakotic_FONT_LICENSE}" PROPERTIES
   QT_RESOURCE_ALIAS licenses/Metamorphous-OFL.txt
 )
-set_source_files_properties(qml/Main.qml PROPERTIES
-  QT_RESOURCE_ALIAS Main.qml
-)
-
 qt_add_executable(RLyehPnakoticApp
   main.cpp
   PnakoticController.cpp
@@ -30,16 +26,19 @@ qt_add_executable(RLyehPnakoticApp
   "${RLyehPnakotic_APP_ICON}"
 )
 
-qt_add_qml_module(RLyehPnakoticApp
-  URI RLyeh.Pnakotic
-  VERSION 1.0
-  QML_FILES
-    qml/Main.qml
-)
+if(APPLE)
+  enable_language(OBJCXX)
+  target_sources(RLyehPnakoticApp PRIVATE WindowAspectRatio.mm)
+  target_link_libraries(RLyehPnakoticApp PRIVATE "-framework AppKit")
+endif()
+
+add_subdirectory(Pnakotic)
+add_subdirectory(PnakoticContent)
 
 qt_add_resources(RLyehPnakoticApp app_assets
   PREFIX "/"
   FILES
+    qtquickcontrols2.conf
     "${RLyehPnakotic_APP_ARTWORK}"
     "${RLyehPnakotic_APP_FONT}"
     "${RLyehPnakotic_ASSET_LICENSE}"
@@ -48,6 +47,8 @@ qt_add_resources(RLyehPnakoticApp app_assets
 
 target_link_libraries(RLyehPnakoticApp PRIVATE
   RLyeh::Pnakotic
+  Pnakoticplugin
+  PnakoticContentplugin
   Qt6::Quick
   Qt6::QuickControls2
 )

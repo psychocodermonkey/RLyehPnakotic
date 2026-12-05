@@ -55,16 +55,16 @@ Callers obtain their own SCM metadata and pass it with an authoritative project 
 using namespace RLyeh::Pnakotic;
 
 SCMVersionResult EncodeForProject(const ProjectPolicy& project,
-                                  std::string_view commit_date,
-                                  std::string_view full_hash)
+                                  std::string_view commitDate,
+                                  std::string_view fullHash)
 {
-  return EncodeSCMVersion(project, commit_date, full_hash);
+  return EncodeSCMVersion(project, commitDate, fullHash);
 }
 
 SCMLocatorResult DecodeForProject(const ProjectPolicy& project,
-                                  std::string_view public_version)
+                                  std::string_view publicVersion)
 {
-  return DecodeSCMVersion(project, public_version);
+  return DecodeSCMVersion(project, publicVersion);
 }
 ```
 

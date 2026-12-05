@@ -17,7 +17,7 @@ struct Fixture
   std::string_view date;
   std::string_view hash;
   std::string_view version;
-  std::int32_t date_delta;
+  std::int32_t dateDelta;
 };
 
 // Real commit identities and supplied calendar dates; no Git lookup occurs in the test.
@@ -55,15 +55,15 @@ constexpr SCMVersionResult COMPILE_TIME_KNOWN_VERSION =
   EncodeSCMVersion(Projects::RLyehPSX, "2026-08-11", "c6ccd1117607ffac251ae29340f778ba72cc7587");
 static_assert(COMPILE_TIME_KNOWN_VERSION.valid());
 static_assert(COMPILE_TIME_KNOWN_VERSION.version.view() == "141.-422.-5.-149");
-static_assert(COMPILE_TIME_KNOWN_VERSION.date_delta == 72);
-static_assert(COMPILE_TIME_KNOWN_VERSION.commit_prefix == 0xC6CCD1u);
+static_assert(COMPILE_TIME_KNOWN_VERSION.dateDelta == 72);
+static_assert(COMPILE_TIME_KNOWN_VERSION.commitPrefix == 0xC6CCD1u);
 
 TEST(RLyehPSXPolicy, DefinesProjectPolicy)
 {
   EXPECT_EQ(Projects::RLyehPSX.id, ProjectId::RLyehPSX);
-  EXPECT_EQ(Projects::RLyehPSX.display_name, "R'Lyeh PSX");
+  EXPECT_EQ(Projects::RLyehPSX.displayName, "R'Lyeh PSX");
   EXPECT_EQ(Projects::RLyehPSX.epoch, "2026-05-31");
-  EXPECT_TRUE(Projects::RLyehPSX.provisional_epoch);
+  EXPECT_TRUE(Projects::RLyehPSX.provisionalEpoch);
 }
 
 TEST(RLyehPSXPolicy, AppearsInSupportedProjects)
@@ -78,25 +78,25 @@ TEST(RLyehPSXPolicy, EncodesAndDecodesCommitSamples)
 {
   for (const Fixture& fixture : FIXTURES)
   {
-    const int failures_before = TestFramework::failures;
+    const int failuresBefore = TestFramework::failures;
     const SCMVersionResult encoded = EncodeSCMVersion(Projects::RLyehPSX, fixture.date, fixture.hash);
     EXPECT_TRUE(encoded.valid()) << fixture.hash;
     if (encoded.valid())
     {
       EXPECT_EQ(encoded.version.view(), fixture.version) << fixture.hash;
-      EXPECT_EQ(encoded.date_delta, fixture.date_delta) << fixture.hash;
+      EXPECT_EQ(encoded.dateDelta, fixture.dateDelta) << fixture.hash;
 
       const SCMLocatorResult decoded = DecodeSCMVersion(Projects::RLyehPSX, encoded.version.view());
       EXPECT_TRUE(decoded.valid()) << fixture.hash;
       if (decoded.valid())
       {
-        EXPECT_EQ(decoded.commit_date.view(), fixture.date) << fixture.hash;
-        EXPECT_EQ(decoded.commit_prefix.view(), fixture.hash.substr(0, 6)) << fixture.hash;
-        EXPECT_EQ(decoded.date_delta, fixture.date_delta) << fixture.hash;
+        EXPECT_EQ(decoded.commitDate.view(), fixture.date) << fixture.hash;
+        EXPECT_EQ(decoded.commitPrefix.view(), fixture.hash.substr(0, 6)) << fixture.hash;
+        EXPECT_EQ(decoded.dateDelta, fixture.dateDelta) << fixture.hash;
       }
     }
 
-    TestFramework::ReportCommitSample(fixture.date, fixture.hash, TestFramework::failures == failures_before);
+    TestFramework::ReportCommitSample(fixture.date, fixture.hash, TestFramework::failures == failuresBefore);
   }
 }
 

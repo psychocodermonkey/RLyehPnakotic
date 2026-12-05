@@ -11,8 +11,13 @@
 #include <QQmlApplicationEngine>
 #include <QStringList>
 #include <QVariant>
+#include <QWindow>
 
 #include <cstdlib>
+
+#ifdef Q_OS_MACOS
+void constrainWindowAspectRatio(QWindow* window);
+#endif
 
 int main(int argc, char* argv[])
 {
@@ -38,7 +43,12 @@ int main(int argc, char* argv[])
   QObject::connect(
     &engine, &QQmlApplicationEngine::objectCreationFailed, &application,
     [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
-  engine.loadFromModule(QStringLiteral("RLyeh.Pnakotic"), QStringLiteral("Main"));
+  engine.loadFromModule(QStringLiteral("PnakoticContent"), QStringLiteral("App"));
+
+#ifdef Q_OS_MACOS
+  if (!engine.rootObjects().isEmpty())
+    constrainWindowAspectRatio(qobject_cast<QWindow*>(engine.rootObjects().constFirst()));
+#endif
 
   return application.exec();
 }

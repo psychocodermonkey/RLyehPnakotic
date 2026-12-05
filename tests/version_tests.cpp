@@ -29,8 +29,8 @@ TEST(PnakoticCodec, EncodesKnownPayloads)
   struct Vector
   {
     std::uint64_t payload;
-    std::uint64_t pre_feistel_block;
-    std::uint64_t encoded_block;
+    std::uint64_t preFeistelBlock;
+    std::uint64_t encodedBlock;
     std::string_view version;
   };
 
@@ -46,8 +46,8 @@ TEST(PnakoticCodec, EncodesKnownPayloads)
   {
     const EncodeResult result = EncodePayload(vector.payload);
     ASSERT_TRUE(result.valid());
-    EXPECT_EQ(result.pre_feistel_block, vector.pre_feistel_block);
-    EXPECT_EQ(result.encoded_block, vector.encoded_block);
+    EXPECT_EQ(result.preFeistelBlock, vector.preFeistelBlock);
+    EXPECT_EQ(result.encodedBlock, vector.encodedBlock);
     EXPECT_EQ(result.version.view(), vector.version);
   }
 }
@@ -64,9 +64,9 @@ TEST(PnakoticCodec, RoundTripsDeterministicPayloadSample)
 
     const DecodeResult decoded = DecodePublicVersion(encoded.version.view());
     ASSERT_TRUE(decoded.valid());
-    EXPECT_EQ(decoded.logical_payload, payload);
+    EXPECT_EQ(decoded.logicalPayload, payload);
 
-    const EncodeResult reencoded = EncodePayload(decoded.logical_payload);
+    const EncodeResult reencoded = EncodePayload(decoded.logicalPayload);
     ASSERT_TRUE(reencoded.valid());
     EXPECT_EQ(reencoded.version.view(), encoded.version.view());
   }
@@ -86,11 +86,11 @@ TEST(PnakoticCodec, HandlesParitySuccessAndFailure)
 {
   const EncodeResult valid = EncodePayload(0x1928ABCDEFu);
   ASSERT_TRUE(valid.valid());
-  EXPECT_EQ(DecodePermutedBlock(valid.encoded_block).status, CodecStatus::Valid);
+  EXPECT_EQ(DecodePermutedBlock(valid.encodedBlock).status, CodecStatus::Valid);
 
-  const std::uint64_t invalid_parity_block = PermuteBlock(1);
-  EXPECT_EQ(DecodePermutedBlock(invalid_parity_block).status, CodecStatus::InvalidParity);
-  EXPECT_EQ(DecodePublicVersion(FormatPublicVersion(invalid_parity_block).view()).status, CodecStatus::InvalidParity);
+  const std::uint64_t invalidParityBlock = PermuteBlock(1);
+  EXPECT_EQ(DecodePermutedBlock(invalidParityBlock).status, CodecStatus::InvalidParity);
+  EXPECT_EQ(DecodePublicVersion(FormatPublicVersion(invalidParityBlock).view()).status, CodecStatus::InvalidParity);
 }
 
 TEST(PnakoticCodec, AcceptsEveryPublicComponentBoundary)
@@ -102,11 +102,11 @@ TEST(PnakoticCodec, AcceptsEveryPublicComponentBoundary)
 
   const ParsedPublicVersion parsed = ParsePublicVersion("-512.-1.0.511");
   ASSERT_TRUE(parsed.valid());
-  EXPECT_EQ(parsed.encoded_block, block);
+  EXPECT_EQ(parsed.encodedBlock, block);
 
-  const ParsedPublicVersion positive_one = ParsePublicVersion("1.1.1.1");
-  ASSERT_TRUE(positive_one.valid());
-  EXPECT_EQ(BlockToComponents(positive_one.encoded_block), (std::array<std::int16_t, 4>{1, 1, 1, 1}));
+  const ParsedPublicVersion positiveOne = ParsePublicVersion("1.1.1.1");
+  ASSERT_TRUE(positiveOne.valid());
+  EXPECT_EQ(BlockToComponents(positiveOne.encodedBlock), (std::array<std::int16_t, 4>{1, 1, 1, 1}));
 }
 
 TEST(PnakoticCodec, RejectsMalformedPublicVersions)
@@ -130,15 +130,15 @@ TEST(PnakoticPolicy, HandlesSignedDateDeltaBoundaries)
 {
   const SCMVersionResult minimum = EncodeSCMVersion("1981-07-22", "000000", TEST_EPOCH);
   ASSERT_TRUE(minimum.valid());
-  EXPECT_EQ(minimum.date_delta, MINIMUM_DATE_DELTA);
+  EXPECT_EQ(minimum.dateDelta, MINIMUM_DATE_DELTA);
 
   const SCMVersionResult zero = EncodeSCMVersion("2026-05-31", "000000", TEST_EPOCH);
   ASSERT_TRUE(zero.valid());
-  EXPECT_EQ(zero.date_delta, 0);
+  EXPECT_EQ(zero.dateDelta, 0);
 
   const SCMVersionResult maximum = EncodeSCMVersion("2071-04-08", "ffffff", TEST_EPOCH);
   ASSERT_TRUE(maximum.valid());
-  EXPECT_EQ(maximum.date_delta, MAXIMUM_DATE_DELTA);
+  EXPECT_EQ(maximum.dateDelta, MAXIMUM_DATE_DELTA);
 
   EXPECT_EQ(EncodeSCMVersion("1981-07-21", "000000", TEST_EPOCH).status, PolicyStatus::DateDeltaOutOfRange);
   EXPECT_EQ(EncodeSCMVersion("2071-04-09", "ffffff", TEST_EPOCH).status, PolicyStatus::DateDeltaOutOfRange);
@@ -148,24 +148,24 @@ TEST(PnakoticPolicy, HandlesCommitPrefixBoundaries)
 {
   const SCMVersionResult minimum = EncodeSCMVersion("2026-05-31", "000000", TEST_EPOCH);
   ASSERT_TRUE(minimum.valid());
-  EXPECT_EQ(minimum.commit_prefix, 0u);
+  EXPECT_EQ(minimum.commitPrefix, 0u);
 
   const SCMVersionResult maximum = EncodeSCMVersion("2026-05-31", "FFFFFF", TEST_EPOCH);
   ASSERT_TRUE(maximum.valid());
-  EXPECT_EQ(maximum.commit_prefix, 0xFFFFFFu);
+  EXPECT_EQ(maximum.commitPrefix, 0xFFFFFFu);
 }
 
 TEST(PnakoticPolicy, HandlesMissingAndInvalidSCMInformation)
 {
-  const SCMVersionResult missing_date = EncodeSCMVersion("", "abcdef", TEST_EPOCH);
-  EXPECT_FALSE(missing_date.valid());
-  EXPECT_EQ(missing_date.status, PolicyStatus::InvalidCommitDate);
-  EXPECT_EQ(missing_date.version.view(), "0.0.0.0");
+  const SCMVersionResult missingDate = EncodeSCMVersion("", "abcdef", TEST_EPOCH);
+  EXPECT_FALSE(missingDate.valid());
+  EXPECT_EQ(missingDate.status, PolicyStatus::InvalidCommitDate);
+  EXPECT_EQ(missingDate.version.view(), "0.0.0.0");
 
-  const SCMVersionResult missing_hash = EncodeSCMVersion("2026-05-31", "", TEST_EPOCH);
-  EXPECT_FALSE(missing_hash.valid());
-  EXPECT_EQ(missing_hash.status, PolicyStatus::InvalidCommitHash);
-  EXPECT_EQ(missing_hash.version.view(), "0.0.0.0");
+  const SCMVersionResult missingHash = EncodeSCMVersion("2026-05-31", "", TEST_EPOCH);
+  EXPECT_FALSE(missingHash.valid());
+  EXPECT_EQ(missingHash.status, PolicyStatus::InvalidCommitHash);
+  EXPECT_EQ(missingHash.version.view(), "0.0.0.0");
 
   EXPECT_EQ(EncodeSCMVersion("2026-02-30", "abcdef", TEST_EPOCH).status, PolicyStatus::InvalidCommitDate);
   EXPECT_EQ(EncodeSCMVersion("2026-05-31", "xyzxyz", TEST_EPOCH).status, PolicyStatus::InvalidCommitHash);
@@ -176,10 +176,10 @@ TEST(PnakoticPolicy, ZeroPublicBlockIsNaturallyInvalidByParity)
 {
   const ParsedPublicVersion parsed = ParsePublicVersion("0.0.0.0");
   ASSERT_TRUE(parsed.valid());
-  EXPECT_EQ(parsed.encoded_block, 0u);
+  EXPECT_EQ(parsed.encodedBlock, 0u);
 
   const DecodeResult decoded = DecodePublicVersion("0.0.0.0");
-  EXPECT_EQ(decoded.pre_feistel_block, 0xF1BE38A124ull);
+  EXPECT_EQ(decoded.preFeistelBlock, 0xF1BE38A124ull);
   EXPECT_EQ(decoded.status, CodecStatus::InvalidParity);
 }
 
