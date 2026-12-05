@@ -55,8 +55,8 @@ struct HashPrefixString {
 struct SCMVersionResult {
   PolicyStatus status = PolicyStatus::InvalidCommitDate;
   PublicVersionString version = PublicVersionString::Fallback();
-  std::int32_t date_delta = 0;
-  std::uint32_t commit_prefix = 0;
+  std::int32_t dateDelta = 0;
+  std::uint32_t commitPrefix = 0;
 
   [[nodiscard]] constexpr bool valid() const { return status == PolicyStatus::Valid; }
 };
@@ -66,9 +66,9 @@ struct SCMVersionResult {
 // operation outside Pnakotic.
 struct SCMLocatorResult {
   PolicyStatus status = PolicyStatus::MalformedPublicVersion;
-  DateString commit_date{};
-  HashPrefixString commit_prefix{};
-  std::int32_t date_delta = 0;
+  DateString commitDate{};
+  HashPrefixString commitPrefix{};
+  std::int32_t dateDelta = 0;
 
   [[nodiscard]] constexpr bool valid() const { return status == PolicyStatus::Valid; }
 };
@@ -96,17 +96,17 @@ struct ParsedDate {
       return {};
   }
 
-  const int year_value = ((date[0] - '0') * 1000) + ((date[1] - '0') * 100) + ((date[2] - '0') * 10) + (date[3] - '0');
-  const unsigned month_value = static_cast<unsigned>(((date[5] - '0') * 10) + (date[6] - '0'));
-  const unsigned day_value = static_cast<unsigned>(((date[8] - '0') * 10) + (date[9] - '0'));
+  const int yearValue = ((date[0] - '0') * 1000) + ((date[1] - '0') * 100) + ((date[2] - '0') * 10) + (date[3] - '0');
+  const unsigned monthValue = static_cast<unsigned>(((date[5] - '0') * 10) + (date[6] - '0'));
+  const unsigned dayValue = static_cast<unsigned>(((date[8] - '0') * 10) + (date[9] - '0'));
 
-  const std::chrono::year_month_day calendar_date{std::chrono::year{year_value}, std::chrono::month{month_value},
-                                                  std::chrono::day{day_value}};
+  const std::chrono::year_month_day calendarDate{std::chrono::year{yearValue}, std::chrono::month{monthValue},
+                                                 std::chrono::day{dayValue}};
 
-  if (year_value == 0 || !calendar_date.ok())
+  if (yearValue == 0 || !calendarDate.ok())
     return {};
 
-  return {true, std::chrono::sys_days{calendar_date}};
+  return {true, std::chrono::sys_days{calendarDate}};
 }
 
 [[nodiscard]] constexpr int HexDigitValue(char value) {
@@ -129,18 +129,18 @@ struct ParsedCommitPrefix {
 
 // Validates the entire supplied hexadecimal identity, then extracts its first
 // six characters. This is Git's conventional 24-bit abbreviated hash prefix.
-[[nodiscard]] constexpr ParsedCommitPrefix ParseCommitPrefix(std::string_view full_hash) {
-  if (full_hash.size() < 6)
+[[nodiscard]] constexpr ParsedCommitPrefix ParseCommitPrefix(std::string_view fullHash) {
+  if (fullHash.size() < 6)
     return {};
 
-  for (const char character : full_hash) {
+  for (const char character : fullHash) {
     if (HexDigitValue(character) < 0)
       return {};
   }
 
   std::uint32_t prefix = 0;
   for (std::size_t i = 0; i < 6; i++)
-    prefix = (prefix << 4) | static_cast<std::uint32_t>(HexDigitValue(full_hash[i]));
+    prefix = (prefix << 4) | static_cast<std::uint32_t>(HexDigitValue(fullHash[i]));
 
   return {true, prefix};
 }
@@ -171,38 +171,39 @@ struct ParsedCommitPrefix {
 //
 // The policy layout is [15-bit signed day delta][24-bit commit prefix]. Input
 // failures return a specific status and the 0.0.0.0 fallback representation.
-[[nodiscard]] constexpr SCMVersionResult EncodeSCMVersion(std::string_view commit_date, std::string_view full_hash,
+[[nodiscard]] constexpr SCMVersionResult EncodeSCMVersion(std::string_view commitDate, std::string_view fullHash,
                                                           std::string_view epoch) {
 
-  const ParsedDate parsed_commit_date = ParseCalendarDate(commit_date);
-  if (!parsed_commit_date.valid)
+  const ParsedDate parsedCommitDate = ParseCalendarDate(commitDate);
+  if (!parsedCommitDate.valid)
     return {PolicyStatus::InvalidCommitDate};
 
-  const ParsedDate parsed_epoch = ParseCalendarDate(epoch);
-  if (!parsed_epoch.valid)
+  const ParsedDate parsedEpoch = ParseCalendarDate(epoch);
+  if (!parsedEpoch.valid)
     return {PolicyStatus::InvalidEpoch};
 
-  const ParsedCommitPrefix parsed_prefix = ParseCommitPrefix(full_hash);
-  if (!parsed_prefix.valid)
+  const ParsedCommitPrefix parsedPrefix = ParseCommitPrefix(fullHash);
+  if (!parsedPrefix.valid)
     return {PolicyStatus::InvalidCommitHash};
 
-  const auto delta_count = (parsed_commit_date.day - parsed_epoch.day).count();
-  if (delta_count < MINIMUM_DATE_DELTA || delta_count > MAXIMUM_DATE_DELTA)
+  const auto deltaCount = (parsedCommitDate.day - parsedEpoch.day).count();
+  if (deltaCount < MINIMUM_DATE_DELTA || deltaCount > MAXIMUM_DATE_DELTA)
     return {PolicyStatus::DateDeltaOutOfRange};
 
-  const std::int32_t date_delta = static_cast<std::int32_t>(delta_count);
-  const std::uint64_t encoded_date = static_cast<std::uint32_t>(date_delta) & 0x7FFFu;
-  const std::uint64_t payload = (encoded_date << 24) | parsed_prefix.value;
+  const std::int32_t dateDelta = static_cast<std::int32_t>(deltaCount);
+  const std::uint64_t encodedDate = static_cast<std::uint32_t>(dateDelta) & 0x7FFFu;
+  const std::uint64_t payload = (encodedDate << 24) | parsedPrefix.value;
   const EncodeResult encoded = EncodePayload(payload);
-  return {PolicyStatus::Valid, encoded.version, date_delta, parsed_prefix.value};
+
+  return {PolicyStatus::Valid, encoded.version, dateDelta, parsedPrefix.value};
 }
 
 [[nodiscard]] constexpr DateString FormatCalendarDate(std::chrono::sys_days day) {
 
-  const std::chrono::year_month_day calendar_date{day};
-  const int year = static_cast<int>(calendar_date.year());
-  const unsigned month = static_cast<unsigned>(calendar_date.month());
-  const unsigned day_of_month = static_cast<unsigned>(calendar_date.day());
+  const std::chrono::year_month_day calendarDate{day};
+  const int year = static_cast<int>(calendarDate.year());
+  const unsigned month = static_cast<unsigned>(calendarDate.month());
+  const unsigned dayOfMonth = static_cast<unsigned>(calendarDate.day());
 
   DateString output;
   output.characters[0] = static_cast<char>('0' + ((year / 1000) % 10));
@@ -213,8 +214,8 @@ struct ParsedCommitPrefix {
   output.characters[5] = static_cast<char>('0' + (month / 10));
   output.characters[6] = static_cast<char>('0' + (month % 10));
   output.characters[7] = '-';
-  output.characters[8] = static_cast<char>('0' + (day_of_month / 10));
-  output.characters[9] = static_cast<char>('0' + (day_of_month % 10));
+  output.characters[8] = static_cast<char>('0' + (dayOfMonth / 10));
+  output.characters[9] = static_cast<char>('0' + (dayOfMonth % 10));
 
   return output;
 }
@@ -235,26 +236,26 @@ struct ParsedCommitPrefix {
 // X.Y.Z.W value is accepted only if inverse permutation also recovers valid
 // even parity; parity is a sanity check, not cryptographic authentication.
 [[nodiscard]] constexpr SCMLocatorResult DecodeSCMVersion(std::string_view version, std::string_view epoch) {
-  const ParsedDate parsed_epoch = ParseCalendarDate(epoch);
-  if (!parsed_epoch.valid)
+  const ParsedDate parsedEpoch = ParseCalendarDate(epoch);
+  if (!parsedEpoch.valid)
     return {PolicyStatus::InvalidEpoch};
 
   const DecodeResult decoded = DecodePublicVersion(version);
   if (!decoded.valid())
     return {PolicyStatusFromCodecStatus(decoded.status)};
 
-  const std::uint16_t encoded_date = static_cast<std::uint16_t>((decoded.logical_payload >> 24) & 0x7FFFu);
-  const std::int32_t date_delta = (encoded_date & 0x4000u) != 0 ? static_cast<std::int32_t>(encoded_date) - 0x8000 :
-                                                                  static_cast<std::int32_t>(encoded_date);
-  const std::uint32_t prefix = static_cast<std::uint32_t>(decoded.logical_payload & COMMIT_PREFIX_MASK);
-  const std::chrono::sys_days commit_day = parsed_epoch.day + std::chrono::days{date_delta};
-  const std::chrono::year_month_day calendar_date{commit_day};
-  const int year = static_cast<int>(calendar_date.year());
+  const std::uint16_t encodedDate = static_cast<std::uint16_t>((decoded.logicalPayload >> 24) & 0x7FFFu);
+  const std::int32_t dateDelta = (encodedDate & 0x4000u) != 0 ? static_cast<std::int32_t>(encodedDate) - 0x8000 :
+                                                                static_cast<std::int32_t>(encodedDate);
+  const std::uint32_t prefix = static_cast<std::uint32_t>(decoded.logicalPayload & COMMIT_PREFIX_MASK);
+  const std::chrono::sys_days commitDay = parsedEpoch.day + std::chrono::days{dateDelta};
+  const std::chrono::year_month_day calendarDate{commitDay};
+  const int year = static_cast<int>(calendarDate.year());
 
-  if (!calendar_date.ok() || year < 1 || year > 9999)
+  if (!calendarDate.ok() || year < 1 || year > 9999)
     return {PolicyStatus::DateDeltaOutOfRange};
 
-  return {PolicyStatus::Valid, FormatCalendarDate(commit_day), FormatCommitPrefix(prefix), date_delta};
+  return {PolicyStatus::Valid, FormatCalendarDate(commitDay), FormatCommitPrefix(prefix), dateDelta};
 }
 
 } // namespace RLyeh::Pnakotic

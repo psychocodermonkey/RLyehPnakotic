@@ -31,17 +31,17 @@ using namespace RLyeh::Pnakotic;
 
 constexpr auto codec = EncodePayload(12345);
 static_assert(codec.valid());
-constexpr auto codec_decoded = DecodePublicVersion(codec.version.view());
-static_assert(codec_decoded.valid());
-static_assert(codec_decoded.logical_payload == 12345);
+constexpr auto codecDecoded = DecodePublicVersion(codec.version.view());
+static_assert(codecDecoded.valid());
+static_assert(codecDecoded.logicalPayload == 12345);
 
 constexpr auto encoded = EncodeSCMVersion(Projects::RLyehPnakotic, "2026-08-17", "546bdbb");
 static_assert(encoded.valid());
 static_assert(encoded.version.view() == "-267.-19.-217.169");
 constexpr auto decoded = DecodeSCMVersion(Projects::RLyehPnakotic, encoded.version.view());
 static_assert(decoded.valid());
-static_assert(decoded.commit_date.view() == "2026-08-17");
-static_assert(decoded.commit_prefix.view() == "546bdb");
+static_assert(decoded.commitDate.view() == "2026-08-17");
+static_assert(decoded.commitPrefix.view() == "546bdb");
 
 int main() { return encoded.valid() && decoded.valid() ? 0 : 1; }
 """

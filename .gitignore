@@ -50,6 +50,7 @@ config.h
 
 # qt creator
 CMakeLists.txt.user
+*.qmlproject.qtds
 
 # python bytecode
 __pycache__

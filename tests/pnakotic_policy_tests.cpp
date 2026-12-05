@@ -19,7 +19,7 @@ struct Fixture
   std::string_view date;
   std::string_view hash;
   std::string_view version;
-  std::int32_t date_delta;
+  std::int32_t dateDelta;
 };
 
 // Real commit identities and supplied calendar dates; no Git lookup occurs in the test.
@@ -52,8 +52,8 @@ constexpr SCMVersionResult COMPILE_TIME_KNOWN_VERSION =
   EncodeSCMVersion(Projects::RLyehPnakotic, "2026-08-17", "546bdbb");
 static_assert(COMPILE_TIME_KNOWN_VERSION.valid());
 static_assert(COMPILE_TIME_KNOWN_VERSION.version.view() == "-267.-19.-217.169");
-static_assert(COMPILE_TIME_KNOWN_VERSION.date_delta == 0);
-static_assert(COMPILE_TIME_KNOWN_VERSION.commit_prefix == 0x546BDBu);
+static_assert(COMPILE_TIME_KNOWN_VERSION.dateDelta == 0);
+static_assert(COMPILE_TIME_KNOWN_VERSION.commitPrefix == 0x546BDBu);
 
 constexpr auto UTC_MIDNIGHT = std::chrono::sys_days{std::chrono::year{2026} / 8 / 17};
 static_assert(FormatCalendarDate(std::chrono::floor<std::chrono::days>(UTC_MIDNIGHT - std::chrono::seconds{1})).view() ==
@@ -65,16 +65,16 @@ TEST(RLyehPnakoticPolicy, EncodesCurrentCommitFromUTCMetadata)
   EXPECT_TRUE(Build::Version.valid());
   const SCMLocatorResult decoded = DecodeSCMVersion(Projects::RLyehPnakotic, Build::Version.version.view());
   ASSERT_TRUE(decoded.valid());
-  EXPECT_EQ(decoded.commit_date.view(), Build::CommitDate.view());
-  EXPECT_EQ(decoded.commit_prefix.view(), std::string_view(Build::CommitHash, 6));
+  EXPECT_EQ(decoded.commitDate.view(), Build::CommitDate.view());
+  EXPECT_EQ(decoded.commitPrefix.view(), std::string_view(Build::CommitHash, 6));
 }
 
 TEST(RLyehPnakoticPolicy, DefinesProjectPolicy)
 {
   EXPECT_EQ(Projects::RLyehPnakotic.id, ProjectId::RLyehPnakotic);
-  EXPECT_EQ(Projects::RLyehPnakotic.display_name, "R'Lyeh Pnakotic");
+  EXPECT_EQ(Projects::RLyehPnakotic.displayName, "R'Lyeh Pnakotic");
   EXPECT_EQ(Projects::RLyehPnakotic.epoch, "2026-08-17");
-  EXPECT_FALSE(Projects::RLyehPnakotic.provisional_epoch);
+  EXPECT_FALSE(Projects::RLyehPnakotic.provisionalEpoch);
 }
 
 TEST(RLyehPnakoticPolicy, AppearsInSupportedProjects)
@@ -89,25 +89,25 @@ TEST(RLyehPnakoticPolicy, EncodesAndDecodesCommitSamples)
 {
   for (const Fixture& fixture : FIXTURES)
   {
-    const int failures_before = TestFramework::failures;
+    const int failuresBefore = TestFramework::failures;
     const SCMVersionResult encoded = EncodeSCMVersion(Projects::RLyehPnakotic, fixture.date, fixture.hash);
     EXPECT_TRUE(encoded.valid()) << fixture.hash;
     if (encoded.valid())
     {
       EXPECT_EQ(encoded.version.view(), fixture.version) << fixture.hash;
-      EXPECT_EQ(encoded.date_delta, fixture.date_delta) << fixture.hash;
+      EXPECT_EQ(encoded.dateDelta, fixture.dateDelta) << fixture.hash;
 
       const SCMLocatorResult decoded = DecodeSCMVersion(Projects::RLyehPnakotic, encoded.version.view());
       EXPECT_TRUE(decoded.valid()) << fixture.hash;
       if (decoded.valid())
       {
-        EXPECT_EQ(decoded.commit_date.view(), fixture.date) << fixture.hash;
-        EXPECT_EQ(decoded.commit_prefix.view(), fixture.hash.substr(0, 6)) << fixture.hash;
-        EXPECT_EQ(decoded.date_delta, fixture.date_delta) << fixture.hash;
+        EXPECT_EQ(decoded.commitDate.view(), fixture.date) << fixture.hash;
+        EXPECT_EQ(decoded.commitPrefix.view(), fixture.hash.substr(0, 6)) << fixture.hash;
+        EXPECT_EQ(decoded.dateDelta, fixture.dateDelta) << fixture.hash;
       }
     }
 
-    TestFramework::ReportCommitSample(fixture.date, fixture.hash, TestFramework::failures == failures_before);
+    TestFramework::ReportCommitSample(fixture.date, fixture.hash, TestFramework::failures == failuresBefore);
   }
 }
 
