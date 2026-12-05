@@ -26,6 +26,12 @@ qt_add_executable(RLyehPnakoticApp
   "${RLyehPnakotic_APP_ICON}"
 )
 
+if(APPLE)
+  enable_language(OBJCXX)
+  target_sources(RLyehPnakoticApp PRIVATE WindowAspectRatio.mm)
+  target_link_libraries(RLyehPnakoticApp PRIVATE "-framework AppKit")
+endif()
+
 add_subdirectory(Pnakotic)
 add_subdirectory(PnakoticContent)
 
