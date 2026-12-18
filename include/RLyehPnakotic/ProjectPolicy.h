@@ -16,6 +16,7 @@ namespace RLyeh::Pnakotic {
 enum class ProjectId {
   RLyehPSX,
   RLyehPnakotic,
+  RLyehZanthu,
   NonRLyeh,
 };
 
@@ -52,6 +53,15 @@ inline constexpr ProjectPolicy RLyehPnakotic = {
   false,
 };
 
+// Define :: R'Lyeh Zanthu
+// Where others have forsaken their sacred duty, Zanthu shall preserve the knowledge.
+inline constexpr ProjectPolicy RLyehZanthu = {
+  ProjectId::RLyehZanthu,
+  "R'Lyeh Zanthu",
+  "2026-12-14",
+  false,
+};
+
 // Define :: Non-R'Lyeh Application
 // Project policy for non-R'Lyeh applications. This is a separate policy convention
 // added for using this versioning for applications without embedding the codec.
@@ -71,6 +81,7 @@ inline constexpr ProjectPolicy NonRLyeh = {
 inline constexpr std::array Supported = {
   RLyehPSX,
   RLyehPnakotic,
+  RLyehZanthu,
   NonRLyeh,
 };
 // clang-format on
