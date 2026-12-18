@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <string_view>
 
 namespace {
@@ -181,6 +182,102 @@ TEST(PnakoticPolicy, ZeroPublicBlockIsNaturallyInvalidByParity)
   const DecodeResult decoded = DecodePublicVersion("0.0.0.0");
   EXPECT_EQ(decoded.preFeistelBlock, 0xF1BE38A124ull);
   EXPECT_EQ(decoded.status, CodecStatus::InvalidParity);
+}
+
+// Package versions count minutes from project epoch midnight to 06:00 UTC.
+// Pre-epoch dates stay negative. Out-of-range deltas must return zero before
+// multiplication, including both extremes of the signed input type.
+struct PackageFixture
+{
+  std::int32_t delta;
+  std::int32_t expected;
+};
+
+constexpr std::array PACKAGE_FIXTURES = {
+  PackageFixture{std::numeric_limits<std::int32_t>::min(), 0},
+  PackageFixture{-16385, 0},
+  PackageFixture{-16384, -23592600},
+  PackageFixture{-2, -2520},
+  PackageFixture{-1, -1080},
+  PackageFixture{0, 360},
+  PackageFixture{1, 1800},
+  PackageFixture{2, 3240},
+  PackageFixture{7, 10440},
+  PackageFixture{365, 525960},
+  PackageFixture{16383, 23591880},
+  PackageFixture{16384, 0},
+  PackageFixture{std::numeric_limits<std::int32_t>::max(), 0},
+};
+
+static_assert([] {
+  for (const auto& fixture : PACKAGE_FIXTURES)
+  {
+    if (PackageVersion(fixture.delta) != fixture.expected)
+      return false;
+  }
+  return true;
+}());
+
+TEST(PnakoticPolicy, NormalizesPackageVersionsWithinRange)
+{
+  for (const auto& fixture : PACKAGE_FIXTURES)
+    EXPECT_EQ(PackageVersion(fixture.delta), fixture.expected) << fixture.delta;
+}
+
+// Zero is the invalid-result sentinel even when the stored delta is zero,
+// which would yield 360 for a valid commit on the epoch date.
+TEST(PnakoticPolicy, InvalidResultsHaveZeroPackageVersion)
+{
+  constexpr SCMVersionResult encoded = EncodeSCMVersion("invalid", "abcdef", TEST_EPOCH);
+  constexpr SCMLocatorResult decoded = DecodeSCMVersion("0.0.0.0", TEST_EPOCH);
+  static_assert(!encoded.valid() && encoded.packageVersion() == 0);
+  static_assert(!decoded.valid() && decoded.packageVersion() == 0);
+  EXPECT_EQ(encoded.packageVersion(), 0);
+  EXPECT_EQ(decoded.packageVersion(), 0);
+}
+
+struct PackageDate
+{
+  std::string_view date;
+  std::int32_t expected;
+};
+
+// Preserve negative package versions before the 2026-05-31 epoch through decoding.
+TEST(PnakoticPolicy, PreservesPackageVersionsAcrossCalendarTransitions)
+{
+  constexpr std::array dates = {
+    PackageDate{"2026-05-30", -1080},
+    PackageDate{"2026-05-31", 360},
+    PackageDate{"2026-06-01", 1800},
+    PackageDate{"2027-12-31", 834120},
+    PackageDate{"2028-01-01", 835560},
+    PackageDate{"2028-02-28", 919080},
+    PackageDate{"2028-02-29", 920520},
+    PackageDate{"2028-03-01", 921960},
+  };
+  constexpr SCMVersionResult encoded = EncodeSCMVersion(dates.front().date, "abcdef0", TEST_EPOCH);
+  constexpr SCMLocatorResult decoded = DecodeSCMVersion(encoded.version.view(), TEST_EPOCH);
+  static_assert(encoded.valid() && encoded.packageVersion() == dates.front().expected);
+  static_assert(decoded.valid() && decoded.packageVersion() == dates.front().expected);
+
+  std::int32_t previous = std::numeric_limits<std::int32_t>::min();
+  for (const PackageDate& fixture : dates)
+  {
+    const SCMVersionResult first = EncodeSCMVersion(fixture.date, "abcdef0", TEST_EPOCH);
+    const SCMVersionResult second = EncodeSCMVersion(fixture.date, "1234567", TEST_EPOCH);
+    ASSERT_TRUE(first.valid());
+    ASSERT_TRUE(second.valid());
+    EXPECT_EQ(first.packageVersion(), fixture.expected) << fixture.date;
+    EXPECT_TRUE(first.packageVersion() > previous) << fixture.date;
+    previous = first.packageVersion();
+    EXPECT_EQ(second.packageVersion(), first.packageVersion()) << fixture.date;
+    EXPECT_TRUE(second.version.view() != first.version.view()) << fixture.date;
+
+    const SCMLocatorResult decoded = DecodeSCMVersion(first.version.view(), TEST_EPOCH);
+    ASSERT_TRUE(decoded.valid());
+    EXPECT_EQ(decoded.packageVersion(), fixture.expected) << fixture.date;
+    EXPECT_EQ(decoded.packageVersion(), first.packageVersion()) << fixture.date;
+  }
 }
 
 } // namespace
