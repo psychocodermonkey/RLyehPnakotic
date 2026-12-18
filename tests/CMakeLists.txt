@@ -3,6 +3,7 @@ add_executable(RLyehPnakoticTests
   test_main.cpp
   version_tests.cpp
   rlyehpsx_policy_tests.cpp
+  zanthu_policy_tests.cpp
   pnakotic_policy_tests.cpp
   nonrlyeh_policy_tests.cpp
 )

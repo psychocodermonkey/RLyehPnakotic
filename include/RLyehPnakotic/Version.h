@@ -19,6 +19,18 @@ namespace RLyeh::Pnakotic {
 inline constexpr std::int32_t MINIMUM_DATE_DELTA = -16384;
 inline constexpr std::int32_t MAXIMUM_DATE_DELTA = 16383;
 inline constexpr std::uint32_t COMMIT_PREFIX_MASK = 0xFFFFFFu;
+inline constexpr std::int32_t MINUTES_PER_DAY = 1440;
+inline constexpr std::int32_t PACKAGE_TIME_OFFSET = 360;
+
+// Derives a chronologically ordered package version from the project epoch.
+// All releases on the same calendar date are normalized to 06:00 UTC.
+// Returns zero when the date delta exceeds the supported representation.
+[[nodiscard]] constexpr std::int32_t PackageVersion(std::int32_t dateDelta) {
+  if (dateDelta < MINIMUM_DATE_DELTA || dateDelta > MAXIMUM_DATE_DELTA)
+    return 0;
+
+  return (dateDelta * MINUTES_PER_DAY) + PACKAGE_TIME_OFFSET;
+}
 
 // PolicyStatus reports input and representation failures without requiring
 // exceptions, keeping the complete API suitable for constant evaluation.
@@ -59,6 +71,7 @@ struct SCMVersionResult {
   std::uint32_t commitPrefix = 0;
 
   [[nodiscard]] constexpr bool valid() const { return status == PolicyStatus::Valid; }
+  [[nodiscard]] constexpr std::int32_t packageVersion() const { return valid() ? PackageVersion(dateDelta) : 0; }
 };
 
 // A decoded locator deliberately contains only the calendar date and leading
@@ -71,6 +84,7 @@ struct SCMLocatorResult {
   std::int32_t dateDelta = 0;
 
   [[nodiscard]] constexpr bool valid() const { return status == PolicyStatus::Valid; }
+  [[nodiscard]] constexpr std::int32_t packageVersion() const { return valid() ? PackageVersion(dateDelta) : 0; }
 };
 
 struct ParsedDate {
